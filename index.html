@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#160a07" />
+  <title>IBD Bhakti Music & Video Player | An Indian Bhakti Dhara Production</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f0705;
+      --card: #1c0e0a;
+      --card-2: #28150f;
+      --border: #4e291a;
+      --saffron: #ff6b00;
+      --gold: #f5b942;
+      --cream: #fff6ea;
+      --muted: #cbb39c;
+      --green: #2e8b57;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #2c140b 0%, var(--bg) 75%);
+      color: var(--cream);
+      min-height: 100vh;
+      padding: 14px 14px 110px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #2d150c, #180905);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .trishul-badge {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #3d1c0e, #1a0905);
+      border: 2px solid var(--gold);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--gold);
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.35);
+      flex-shrink: 0;
+    }
+    .trishul-icon { font-size: 19px; line-height: 1; }
+    .trishul-text { font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
+    .brand-title h1 { font-size: 1.2rem; color: var(--gold); }
+    .brand-title p { font-size: 0.78rem; color: var(--muted); }
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-gold {
+      background: var(--gold);
+      color: #1a0b07;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    /* Stage Area (Video + Audio Disc) */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stage-title {
+      font-size: 0.85rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #090403;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #3c1e12;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+
+    /* Spinning Disc Audio Stage */
+    .disc-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      background: radial-gradient(circle, #2a140c 0%, #140805 100%);
+      border-radius: 10px;
+      border: 1px solid #3c1e12;
+      min-height: 215px;
+    }
+    .disc {
+      width: 108px; height: 108px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #1b0c08, #3d1d11, #1b0c08, #4d2616, #1b0c08);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(255,107,0,0.28);
+      margin-bottom: 12px;
+      animation: spin 12s linear infinite;
+      animation-play-state: paused;
+    }
+    .disc.playing { animation-play-state: running; }
+    .disc-inner {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--saffron);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .now-title { font-size: 1rem; font-weight: 700; color: var(--cream); margin-bottom: 4px; }
+    .now-sub { font-size: 0.8rem; color: var(--gold); }
+
+    /* Filters & Search */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .source-tabs, .deity-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pill {
+      background: #140906;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--saffron), #cc4e00);
+      color: #fff;
+      border-color: var(--gold);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      background: #140906;
+      color: var(--cream);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+
+    /* Track List */
+    .track-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      gap: 10px;
+    }
+    .track-item:hover, .track-item.active {
+      border-color: var(--gold);
+      background: var(--card-2);
+    }
+    .track-info { flex: 1; min-width: 0; }
+    .track-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245,185,66,0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245,185,66,0.4);
+      white-space: nowrap;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { color: var(--gold); font-size: 1.1rem; margin-bottom: 10px; }
+    .modal p { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--gold); margin-bottom: 4px; text-transform: uppercase; }
+    .field input {
+      width: 100%;
+      background: #120805;
+      color: var(--cream);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    /* Persistent Bottom Player Bar */
+    .player-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, #24110b, #120705);
+      border-top: 1px solid var(--gold);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 900;
+      flex-wrap: wrap;
+    }
+    .bar-info { min-width: 180px; max-width: 300px; }
+    .bar-title { font-size: 0.9rem; font-weight: 700; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-sub { font-size: 0.75rem; color: var(--muted); }
+    .bar-controls { display: flex; align-items: center; gap: 10px; }
+    .ctrl-btn {
+      background: #2e170e;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ctrl-btn.play-main {
+      background: var(--saffron);
+      color: #fff;
+      width: 44px; height: 44px;
+      font-size: 1.15rem;
+    }
+    audio { height: 34px; max-width: 300px; }
+
+    @media (max-width: 760px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-left">
+        <div class="trishul-badge">
+          <span class="trishul-icon">🔱</span>
+          <span class="trishul-text">IBD</span>
+        </div>
+        <div class="brand-title">
+          <h1>IBD Bhakti Music & Video Player</h1>
+          <p>An Indian Bhakti Dhara Production • @indianbhaktidhara</p>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="btn-outline" onclick="openDriveFolder('devotional')">📂 Open Devotional Drive</button>
+        <button class="btn-outline" onclick="openDriveFolder('music')">📂 Open Music Drive</button>
+        <button class="btn-gold" onclick="openSettings()">⚙️ Connect Apps Script / YT</button>
+      </div>
+    </header>
+
+    <div class="stage-grid">
+      <div class="stage-card">
+        <div class="stage-title">
+          <span>📺 @indianbhaktidhara Video Stage</span>
+          <a href="https://www.youtube.com/@indianbhaktidhara" target="_blank" style="color:var(--saffron); text-decoration:none; font-size:0.78rem;">Open Channel ↗</a>
+        </div>
+        <div class="video-wrap">
+          <iframe id="ytFrame" src="https://www.youtube.com/embed?listType=user_uploads&list=indianbhaktidhara" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-title">
+          <span>🎵 Google Drive Audio Stage</span>
+          <span id="syncStatus" style="font-size:0.75rem; color:#7ee29a;">2 Drive IDs Linked ✓</span>
+        </div>
+        <div class="disc-stage">
+          <div class="disc" id="discAnim">
+            <div class="disc-inner">🔱</div>
+          </div>
+          <div class="now-title" id="stageTrackTitle">Select a Bhajan, Mantra, or Song</div>
+          <div class="now-sub" id="stageTrackMeta">Devotional Music & Music Drives Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="source-tabs" id="sourceTabs">
+        <button class="pill active" onclick="setSource('all', this)">All Library</button>
+        <button class="pill" onclick="setSource('devotional_music', this)">🔱 Drive 1: Devotional Music</button>
+        <button class="pill" onclick="setSource('music', this)">🎶 Drive 2: Music</button>
+        <button class="pill" onclick="setSource('youtube', this)">📺 YouTube Channel</button>
+      </div>
+
+      <div class="deity-pills" id="deityPills">
+        <button class="pill active" onclick="setDeity('all', this)">All Categories</button>
+        <button class="pill" onclick="setDeity('Shiv', this)">Shiv</button>
+        <button class="pill" onclick="setDeity('Hanuman', this)">Hanuman</button>
+        <button class="pill" onclick="setDeity('Ganesh & Vishnu', this)">Ganesh & Vishnu</button>
+        <button class="pill" onclick="setDeity('Krishna & Khatu Shyam', this)">Krishna & Khatu Shyam</button>
+        <button class="pill" onclick="setDeity('Ram', this)">Ram</button>
+        <button class="pill" onclick="setDeity('Devi', this)">Devi Mata</button>
+        <button class="pill" onclick="setDeity('Shani', this)">Shani</button>
+        <button class="pill" onclick="setDeity('Mantra & Aarti', this)">Mantra & Aarti</button>
+      </div>
+
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search bhajan, mantra, deity, or folder..." oninput="renderTracks()" />
+        <label class="btn-outline" style="display:inline-flex; align-items:center; gap:6px;">
+          📁 Add Local Audio
+          <input type="file" accept="audio/*" multiple style="display:none;" onchange="loadLocalFiles(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="track-list" id="trackList"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ Connected Sources — An Indian Bhakti Dhara Production</h2>
+      <p>Your two Google Drive Folder IDs are already pre-configured below. Paste your deployed <strong>Google Apps Script Web App URL</strong> (from <code>IBD_Drive_Music_Connector.gs</code>) to auto-load every audio track from all subfolders.</p>
+      
+      <div class="field">
+        <label>Drive 1 Folder ID ("devotional music") — Pre-Linked</label>
+        <input type="text" id="cfgDevotionalId" value="1ug7jU_42NhH1PPm3nzeIrRcJYPNxwTMX" readonly />
+      </div>
+      <div class="field">
+        <label>Drive 2 Folder ID ("Music") — Pre-Linked</label>
+        <input type="text" id="cfgMusicId" value="1A3aSQwX5bd0LucZs-j1RxQPt-gb0fVrT" readonly />
+      </div>
+      <div class="field">
+        <label>Google Apps Script Web App URL (Auto-Syncs All Drive Files)</label>
+        <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label>YouTube Channel Handle or Uploads Playlist ID</label>
+        <input type="text" id="cfgYtList" value="indianbhaktidhara" />
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn-outline" onclick="closeSettings()">Close</button>
+        <button class="btn-gold" onclick="saveSettings()">Save & Sync Drives</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Bottom Bar -->
+  <div class="player-bar">
+    <div class="bar-info">
+      <div class="bar-title" id="barTitle">IBD Bhakti Player Ready</div>
+      <div class="bar-sub" id="barSub">An Indian Bhakti Dhara Production</div>
+    </div>
+    <div class="bar-controls">
+      <button class="ctrl-btn" onclick="prevTrack()" title="Previous">⏮</button>
+      <button class="ctrl-btn play-main" id="playPauseBtn" onclick="togglePlay()" title="Play / Pause">▶</button>
+      <button class="ctrl-btn" onclick="nextTrack()" title="Next">⏭</button>
+      <button class="ctrl-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle">🔀</button>
+    </div>
+    <audio id="audioPlayer" controls onended="nextTrack()" onplay="setDiscState(true)" onpause="setDiscState(false)"></audio>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const DRIVE_FOLDERS = {
+      devotional: "1ug7jU_42NhH1PPm3nzeIrRcJYPNxwTMX",
+      music: "1A3aSQwX5bd0LucZs-j1RxQPt-gb0fVrT"
+    };
+
+    // Curated starter & direct-linked items from your channel & Drive folders
+    const BUILTIN_TRACKS = [
+      {
+        id: "yt_channel_uploads",
+        title: "📺 @indianbhaktidhara — Latest Mantra & Bhajan Videos",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Mantra & Aarti",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=user_uploads&list=indianbhaktidhara"
+      },
+      {
+        id: "yt_shiv_search",
+        title: "🔱 Shiv Stuti & Mahakal Mantra — An Indian Bhakti Dhara Production",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Shiv",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+shiv+mantra+bhajan"
+      },
+      {
+        id: "yt_hanuman_search",
+        title: "🚩 Hanuman Chalisa & Sankat Mochan Bhajan — @indianbhaktidhara",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Hanuman",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+hanuman+bhajan"
+      },
+      {
+        id: "yt_krishna_search",
+        title: "🦚 Radha Krishna & Khatu Shyam Jhankar Bhajans — @indianbhaktidhara",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Krishna & Khatu Shyam",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+krishna+khatu+shyam"
+      },
+      {
+        id: "yt_ram_search",
+        title: "🏹 Shri Ram Bhajan & Ramcharitmanas Chaupai — @indianbhaktidhara",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Ram",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+ram+bhajan"
+      },
+      {
+        id: "yt_devi_search",
+        title: "🌺 Durga, Laxmi & Gayatri Mantra — @indianbhaktidhara",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Devi",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+mata+mantra"
+      },
+      {
+        id: "yt_shani_search",
+        title: "🪔 Shanidev Mantra & Stuti — @indianbhaktidhara",
+        source: "youtube",
+        folder: "YouTube Channel",
+        deity: "Shani",
+        type: "youtube",
+        ytUrl: "https://www.youtube.com/embed?listType=search&list=indianbhaktidhara+shani"
+      }
+    ];
+
+    let allTracks = [...BUILTIN_TRACKS];
+    let currentSource = 'all';
+    let currentDeity = 'all';
+    let currentIndex = -1;
+    let shuffleMode = false;
+
+    const audioEl = document.getElementById('audioPlayer');
+
+    function openDriveFolder(which) {
+      const id = DRIVE_FOLDERS[which];
+      window.open(`https://drive.google.com/drive/folders/${id}`, '_blank');
+    }
+
+    function openSettings() {
+      document.getElementById('cfgScriptUrl').value = localStorage.getItem('ibd_script_url') || '';
+      document.getElementById('cfgYtList').value = localStorage.getItem('ibd_yt_list') || 'indianbhaktidhara';
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function saveSettings() {
+      const scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
+      const ytList = document.getElementById('cfgYtList').value.trim() || 'indianbhaktidhara';
+      localStorage.setItem('ibd_script_url', scriptUrl);
+      localStorage.setItem('ibd_yt_list', ytList);
+
+      const ytFrame = document.getElementById('ytFrame');
+      if (ytList.startsWith('PL') || ytList.startsWith('UU')) {
+        ytFrame.src = `https://www.youtube.com/embed/videoseries?list=${ytList}`;
+      } else {
+        ytFrame.src = `https://www.youtube.com/embed?listType=user_uploads&list=${ytList}`;
+      }
+
+      closeSettings();
+      if (scriptUrl) syncDriveTracks(scriptUrl);
+    }
+
+    async function syncDriveTracks(scriptUrl) {
+      const statusEl = document.getElementById('syncStatus');
+      statusEl.textContent = 'Syncing both Drive folders...';
+      statusEl.style.color = '#f5b942';
+      try {
+        const res = await fetch(scriptUrl);
+        const data = await res.json();
+        if (data && Array.isArray(data.tracks)) {
+          const driveItems = data.tracks.map(t => ({
+            ...t,
+            type: 'audio'
+          }));
+          allTracks = [...BUILTIN_TRACKS, ...driveItems];
+          statusEl.textContent = `Synced ${driveItems.length} Drive Tracks ✓`;
+          statusEl.style.color = '#7ee29a';
+          renderTracks();
+        }
+      } catch (err) {
+        statusEl.textContent = 'Sync check needed (verify Web App URL)';
+        statusEl.style.color = '#ff9c92';
+      }
+    }
+
+    function loadLocalFiles(event) {
+      const files = Array.from(event.target.files || []);
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        allTracks.push({
+          id: 'local_' + Date.now() + '_' + idx,
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          source: 'devotional_music',
+          folder: 'Local Device Audio',
+          deity: 'All Devotional',
+          type: 'audio',
+          url: url
+        });
+      });
+      renderTracks();
+    }
+
+    function setSource(src, btn) {
+      currentSource = src;
+      document.querySelectorAll('#sourceTabs .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderTracks();
+    }
+
+    function setDeity(deity, btn) {
+      currentDeity = deity;
+      document.querySelectorAll('#deityPills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderTracks();
+    }
+
+    function getFilteredTracks() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      return allTracks.filter(t => {
+        const matchSrc = currentSource === 'all' || t.source === currentSource;
+        const matchDeity = currentDeity === 'all' || t.deity === currentDeity;
+        const matchQ = !q || t.title.toLowerCase().includes(q) || (t.folder && t.folder.toLowerCase().includes(q));
+        return matchSrc && matchDeity && matchQ;
+      });
+    }
+
+    function renderTracks() {
+      const listEl = document.getElementById('trackList');
+      const filtered = getFilteredTracks();
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="track-item"><div class="track-info"><div class="track-name">No tracks in this filter yet</div><div class="track-meta">Click "⚙️ Connect Apps Script / YT" to sync all audio files from your two Drive folders, or use "📁 Add Local Audio".</div></div></div>`;
+        return;
+      }
+
+      filtered.forEach((track) => {
+        const globalIdx = allTracks.indexOf(track);
+        const activeCls = globalIdx === currentIndex ? 'active' : '';
+        const srcLabel = track.source === 'devotional_music' ? 'Devotional Drive' : (track.source === 'music' ? 'Music Drive' : 'YouTube');
+        listEl.innerHTML += `
+          <div class="track-item ${activeCls}" onclick="playTrack(${globalIdx})">
+            <div class="track-info">
+              <div class="track-name">${track.title}</div>
+              <div class="track-meta">${srcLabel} • Folder: ${track.folder || 'Root'}</div>
+            </div>
+            <span class="badge">${track.deity}</span>
+          </div>
+        `;
+      });
+    }
+
+    function playTrack(idx) {
+      const track = allTracks[idx];
+      if (!track) return;
+      currentIndex = idx;
+
+      document.getElementById('barTitle').textContent = track.title;
+      document.getElementById('barSub').textContent = `${track.folder || 'IBD Library'} • An Indian Bhakti Dhara Production`;
+
+      if (track.type === 'youtube') {
+        audioEl.pause();
+        setDiscState(false);
+        document.getElementById('ytFrame').src = track.ytUrl;
+        document.getElementById('stageTrackTitle').textContent = track.title;
+        document.getElementById('stageTrackMeta').textContent = 'Playing on YouTube Video Stage';
+      } else {
+        document.getElementById('stageTrackTitle').textContent = track.title;
+        document.getElementById('stageTrackMeta').textContent = `Folder: ${track.folder || 'Google Drive'}`;
+        audioEl.src = track.url;
+        audioEl.play().catch(() => {});
+      }
+      renderTracks();
+    }
+
+    function togglePlay() {
+      if (audioEl.paused && audioEl.src) {
+        audioEl.play();
+      } else if (!audioEl.paused) {
+        audioEl.pause();
+      } else if (allTracks.length > 0) {
+        playTrack(0);
+      }
+    }
+
+    function setDiscState(isPlaying) {
+      document.getElementById('discAnim').classList.toggle('playing', isPlaying);
+      document.getElementById('playPauseBtn').textContent = isPlaying ? '⏸' : '▶';
+    }
+
+    function toggleShuffle() {
+      shuffleMode = !shuffleMode;
+      const btn = document.getElementById('shuffleBtn');
+      btn.style.background = shuffleMode ? 'var(--saffron)' : '#2e170e';
+      btn.style.color = shuffleMode ? '#fff' : 'var(--gold)';
+    }
+
+    function nextTrack() {
+      if (allTracks.length === 0) return;
+      if (shuffleMode) {
+        playTrack(Math.floor(Math.random() * allTracks.length));
+      } else {
+        playTrack((currentIndex + 1) % allTracks.length);
+      }
+    }
+
+    function prevTrack() {
+      if (allTracks.length === 0) return;
+      playTrack((currentIndex - 1 + allTracks.length) % allTracks.length);
+    }
+
+    // Auto-load saved script URL if already set
+    const savedUrl = localStorage.getItem('ibd_script_url');
+    if (savedUrl) syncDriveTracks(savedUrl);
+    renderTracks();
+  </script>
+</body>
+</html>
